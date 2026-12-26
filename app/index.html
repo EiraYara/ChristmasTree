@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>一树星光 · 成长与希望</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="gl"></canvas>
+      <canvas id="overlay"></canvas>
+
+      <!-- 开场标题卡 -->
+      <section id="titleCard" class="title-card">
+        <p class="title-kicker">成长与希望 · 手势交互 3D 叙事</p>
+        <h1 class="title-main">一树星光</h1>
+        <p class="title-sub">种下一粒种子，陪它慢慢长大</p>
+        <div class="title-actions">
+          <button id="btnStart" class="btn btn-primary">开始 · 启用手势</button>
+          <button id="btnStartMouse" class="btn btn-ghost">仅用键盘鼠标体验</button>
+        </div>
+        <p class="title-privacy">
+          摄像头画面只在本地浏览器实时识别，不上传、不录像、不写入磁盘；拒绝授权也可用键鼠完整体验。
+        </p>
+        <p class="title-keys">空格 拾取／投掷　·　数字键 1–9、0 选择第 1–10 年　·　R 重新开始　·　C 预览</p>
+      </section>
+
+      <!-- 顶部状态 -->
+      <header id="hudTop" class="hud-top hidden">
+        <div class="brand">
+          <span class="brand-name">一树星光</span>
+          <span id="phaseTag" class="phase-tag">荒芜雪原</span>
+          <span id="ageTag" class="age-tag">尚未播种</span>
+        </div>
+      </header>
+
+      <!-- 右侧控制条 -->
+      <aside id="sidePanel" class="side-panel hidden">
+        <button id="btnCam" class="chip" title="开启或停止摄像头">
+          <span id="camDot" class="dot"></span><span id="camLabel">摄像头：未启用</span>
+        </button>
+        <button id="btnPreview" class="chip" title="切换小窗预览 (C)">预览：关</button>
+        <button id="btnCalib" class="chip" title="重新校准捏合手势（张开手掌 → 捏合指尖）">校准手势</button>
+        <button id="btnSound" class="chip" title="声音开关">声音：开</button>
+        <button id="btnRestart" class="chip" title="重新开始 (R)">重新开始 R</button>
+        <label class="chip chip-select" title="画质档位">
+          画质
+          <select id="qualitySelect">
+            <option value="high">高</option>
+            <option value="medium" selected>中</option>
+            <option value="low">低</option>
+          </select>
+        </label>
+        <div id="fpsTag" class="fps-tag">-- fps</div>
+      </aside>
+
+      <!-- 摄像头预览小窗 -->
+      <div id="previewBox" class="preview-box hidden">
+        <video id="previewVideo" playsinline muted></video>
+        <span class="preview-label">本地镜像预览 · 不录制</span>
+        <span id="previewDebug" class="preview-debug">捏合 --\n指 --</span>
+      </div>
+      <video id="camVideo" class="cam-source" playsinline muted></video>
+
+      <!-- 底部提示 -->
+      <footer id="promptBar" class="prompt-bar hidden">
+        <span id="promptText" class="prompt-text"></span>
+        <span id="promptSub" class="prompt-sub"></span>
+      </footer>
+
+      <!-- 手势识别反馈 -->
+      <div id="gestureHud" class="gesture-hud hidden">
+        <div class="gesture-ring-wrap">
+          <svg class="ring" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"></circle>
+            <circle id="ringProgress" class="ring-fg" cx="32" cy="32" r="26"></circle>
+          </svg>
+          <span id="gestureNum" class="gesture-num">1</span>
+        </div>
+        <div class="gesture-labels">
+          <span id="gestureTitle" class="gesture-title">第 1 年</span>
+          <span id="gestureSub" class="gesture-sub">保持手势以确认</span>
+        </div>
+      </div>
+
+      <!-- 最终阶段操作 -->
+      <div id="finaleBar" class="finale-bar hidden">
+        <button id="btnActGather" class="btn btn-ghost-gold" data-act="gather" title="握拳 / 键 1">✊ 汇聚成树</button>
+        <button id="btnActSpread" class="btn btn-ghost-gold" data-act="spread" title="张掌 / 键 2">🖐 星海照片</button>
+        <button id="btnActGallery" class="btn btn-ghost-gold" data-act="gallery" title="OK / 键 3">👌 照片画廊</button>
+        <button id="btnActVictory" class="btn btn-ghost-gold" data-act="victory" title="比耶 / 键 4">✌️ 飘雪流星</button>
+        <button id="btnActFirework" class="btn btn-ghost-gold" data-act="firework" title="食指 / 键 5">☝️ 烟花礼花</button>
+        <button id="btnActDemo" class="btn btn-ghost-gold" data-act="demo" title="键 6 自动循环全部特效">✨ 自动演示</button>
+        <button id="btnUploadPhotos" class="btn btn-ghost-gold" title="多选本地照片替换记忆照片">📷 上传照片</button>
+        <button id="btnFinaleRestart" class="btn btn-ghost-gold">重新开始</button>
+        <input id="photoInput" type="file" accept="image/*" multiple hidden />
+      </div>
+
+      <!-- 结尾文案 -->
+      <section id="finaleCopy" class="finale-copy hidden">
+        <p class="finale-merry">MERRY CHRISTMAS</p>
+        <p class="finale-line">你播下的那一粒，如今长成了满树的光。</p>
+        <p class="finale-line">谢谢你，陪它走过这十年。</p>
+        <p class="finale-sign">《一树星光》</p>
+      </section>
+
+      <!-- 沉浸模式：极简角落入口 -->
+      <div id="immersiveDock" class="immersive-dock hidden">
+        <button id="btnImmersiveSound" class="dock-btn" title="声音开关">♪</button>
+        <button id="btnImmersiveMenu" class="dock-btn" title="更多设置">⋯</button>
+      </div>
+
+      <!-- 画廊：左右边缘暖金微光切图引导 -->
+      <div id="galleryEdges" class="gallery-edges hidden">
+        <button id="edgePrev" class="edge-glow edge-left" title="上一张"></button>
+        <button id="edgeNext" class="edge-glow edge-right" title="下一张"></button>
+      </div>
+
+      <!-- 加载遮罩 -->
+      <div id="loadingMask" class="loading-mask hidden">
+        <div class="loading-card">
+          <span id="loadingText">正在准备…</span>
+        </div>
+      </div>
+
+      <!-- 手势校准 -->
+      <div id="calibPanel" class="calib-panel hidden">
+        <div class="calib-head">
+          <strong id="calibTitle">手势校准</strong>
+          <button id="btnCalibCancel" class="calib-x">取消</button>
+        </div>
+        <p id="calibDesc" class="calib-desc"></p>
+        <div class="calib-bar"><i id="calibBar"></i></div>
+        <p id="calibSub" class="calib-sub"></p>
+      </div>
+
+      <!-- 轻提示 -->
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- 首次校准提示 -->
+      <div id="calibHint" class="calib-hint hidden">
+        <strong>校准一下手势</strong>
+        <span>手向画面左侧移动，指尖光点应同向向左，再开始捏合。</span>
+        <button id="btnCalibOk" class="btn btn-small">明白了</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

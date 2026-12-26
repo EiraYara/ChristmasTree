@@ -1,0 +1,21 @@
+{
+  "name": "xiang-guang-er-sheng",
+  "private": true,
+  "version": "0.1.0",
+  "description": "《向光而生》正式应用：捏取种子、投掷、手势推进十年云杉成长、同一棵树原位金色粒子化",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5174 --strictPort"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.14",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "typescript": "5.9.2",
+    "vite": "7.1.3"
+  }
+}
